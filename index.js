@@ -43,9 +43,13 @@ app.use((err, req, res, next) => {
 })
 
 const port = process.env.PORT || 3717
+// Écoute uniquement en local : en déploiement VPS, seul le reverse proxy
+// (Caddy) atteint l'API — le port n'est jamais exposé en clair sur internet.
+// En usage bureau, le front Tauri tourne sur la même machine, donc localhost suffit.
+const host = process.env.HOST || '127.0.0.1'
 
-const server = app.listen(port, () => {
-  console.log(`API démarrée sur http://localhost:${port}`)
+const server = app.listen(port, host, () => {
+  console.log(`API démarrée sur http://${host}:${port}`)
   connectDb(process.env.MONGODB_URI)
 })
 
